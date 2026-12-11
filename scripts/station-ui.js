@@ -22,7 +22,7 @@ export function stationLayout(user){
  <div class="bt-spacer"></div>${user.isGM?nav('admin','Mestre'):''}${nav('settings','Preferências')}
  </nav><div class="bt-content"><div class="bt-screen"><div class="bt-brand"></div><details class="bt-session-log" hidden><summary>Últimos comandos</summary><div class="bt-history" hidden></div></details><article class="bt-output"></article></div></div></div>
  <form class="bt-command" autocomplete="off"><label for="bt-input-${h(user.id)}">babel:~ $</label><input id="bt-input-${h(user.id)}" aria-label="Comando" spellcheck="false" autocapitalize="off" autocorrect="off"><span class="bt-cursor" aria-hidden="true">▌</span></form>
- <footer class="bt-bottom"><span class="bt-status"></span><span class="bt-version">AFTER ASHES · 0.8.0</span><span></span></footer></section>`;
+ <footer class="bt-bottom"><span class="bt-status"></span><span class="bt-version">AFTER ASHES · 0.8.1</span><span></span></footer></section>`;
 }
 export function stationStatus(v){
  const online=v.store.demo?v.store.state.gmOnline:v.store.gmOnline;

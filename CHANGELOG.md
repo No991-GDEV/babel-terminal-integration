@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.8.1 — 11 de dezembro de 2026
+
+- Efeito de monitor CRT no console e no painel, com fósforo verde, comandos em âmbar, linhas finas e uma varredura lenta. A varredura pausa no minigame e no visualizador de anexos.
+- Cada pessoa pode ajustar o visual em **Preferências → Som e tela**. No console, use `settings effects off` para desligar o CRT e `settings static off` para retirar o ruído. A opção de reduzir movimento continua disponível.
+- Atualização visual sem necessidade de reimportar o acervo.
+
 ## 0.8.0 — 11 de dezembro de 2026
 
 - O correio passa a usar Journals internos. O mestre envia diretamente e os envios dos jogadores aguardam a sincronização em sussurros ocultos. O Babel verifica as cópias antes de retirar os registros antigos do chat.

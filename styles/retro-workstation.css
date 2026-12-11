@@ -10,8 +10,6 @@
 .babel-terminal:not(.cli) .bt-top b{font-size:11px;letter-spacing:.12em}
 .babel-terminal:not(.cli) .bt-top small{font-size:9px;color:#9bb082}
 .babel-terminal:not(.cli) .bt-content{background:radial-gradient(ellipse at 50% 30%,#54723a12,transparent 80%),linear-gradient(110deg,#101e10,#08130d)}
-.babel-terminal:not(.cli).fx::before{content:'';position:absolute;inset:64px 0 0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#0004 100%),linear-gradient(115deg,#e5f9c003,transparent 40%)}
-.babel-terminal:not(.cli).fx::after{inset:28px 0 0;opacity:.055;background:repeating-linear-gradient(transparent 0,transparent 2px,#001900aa 3px)}
 .babel-terminal:not(.cli).fx :is(.bt-brand h1,.bt-mark,.bt-output h2,.bt-sidebar>button,.bt-file>button,.bt-game-bar,.bt-memory-word){text-shadow:0 0 5px #c6e6a51c}
 .babel-terminal:not(.cli).fx .bt-output [data-page-body]{text-shadow:0 0 3px #c6e6a514}
 .babel-terminal:not(.cli) .bt-bottom{background:#101e12;border-top:1px solid #51683d;color:#acbd8f}
@@ -23,7 +21,6 @@
  .babel-terminal .bt-device-name>span{display:none}
  .babel-terminal:not(.cli) .bt-top{padding:8px 10px}
 }
-@media(prefers-reduced-motion:reduce){.babel-terminal.fx::before{display:none}}
 
 /* Institutions share an OS, but keep different document signatures. */
 .babel-terminal .bt-brand-scope,.babel-terminal .bt-brand-watermark,.babel-terminal .bt-doc-stamp{display:none}

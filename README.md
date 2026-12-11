@@ -16,6 +16,12 @@ Se você já instalou o ZIP manualmente, faça backup e instale a versão por es
 
 Compatibilidade declarada: Foundry **14.365 a 14.x**, com prévia visual usando os estilos locais de **14.367**. As rolagens nativas de hacking usam SF2e. O restante do terminal não exige instalar Terminal, Holosuite ou Obsidian Bridge. Nenhuma atualização do Foundry, do sistema ou de outros módulos é feita pelo Babel.
 
+## 0.8.1 — 11 de dezembro de 2026
+
+- Efeito de monitor CRT no console e no painel, com fósforo verde, comandos em âmbar, linhas finas e uma varredura lenta. A varredura pausa no minigame e no visualizador de anexos.
+- Cada pessoa pode ajustar o visual em **Preferências → Som e tela**. No console, use `settings effects off` para desligar o CRT e `settings static off` para retirar o ruído. A opção de reduzir movimento continua disponível.
+- Atualização visual sem necessidade de reimportar o acervo.
+
 ## 0.8.0 — 11 de dezembro de 2026
 
 - O correio passa a usar Journals internos. O mestre envia diretamente e os envios dos jogadores aguardam a sincronização em sussurros ocultos. O Babel verifica as cópias antes de retirar os registros antigos do chat.

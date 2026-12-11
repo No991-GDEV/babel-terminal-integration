@@ -94,7 +94,6 @@
 .babel-terminal:not(.cli) .bt-command{min-height:52px;background:#152515;border-top:1px solid #748759;padding:10px 18px}
 .babel-terminal:not(.cli) .bt-bottom{background:#1a2b18;color:#afc099;border-top:1px solid #34492d;min-height:28px}
 .babel-terminal:not(.cli).fx .bt-brand :is(h1,.bt-mark){text-shadow:0 0 9px color-mix(in srgb,var(--accent) 22%,transparent)}
-.babel-terminal:not(.cli).fx::after{opacity:.075;background:repeating-linear-gradient(transparent 0,transparent 2px,#0008 3px)}
 .babel-terminal.bt-game-active .bt-scrollback,.babel-terminal.bt-game-active .bt-shell-welcome,.babel-terminal.bt-game-active>.bt-body .bt-console-line{display:none}
 .babel-terminal.cli.bt-game-active>.bt-command{padding:10px 18px;min-height:48px;flex-wrap:nowrap;background:#102014;border-top:1px solid #4f7048;gap:10px}
 @container babel (max-width:760px){

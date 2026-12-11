@@ -3,7 +3,16 @@ export const normalizeMode=value=>value==='panel'?'panel':'cli';
 export function installStationEffects(View){
  const start=View.prototype.start,update=View.prototype.updatePreferences;
  Object.assign(View.prototype,{
-  async start(){await start.call(this);const grain=document.createElement('div');grain.className='bt-static';grain.setAttribute('aria-hidden','true');this.shell.append(grain);},
+  async start(){
+   await start.call(this);
+   if(!this.active)return;
+   for(const layer of ['bt-static','bt-sweep']){
+    const el=document.createElement('div');
+    el.className=layer;
+    el.setAttribute('aria-hidden','true');
+    this.shell.append(el);
+   }
+  },
   updatePreferences(){this.pref.mode=normalizeMode(this.pref.mode);update.call(this);this.shell.classList.toggle('static',!!this.pref.static&&!this.pref.reduce);},
   attachmentTone(){
    if(!this.pref.sound||this.pref.reduce||this.pref.volume<=0)return;

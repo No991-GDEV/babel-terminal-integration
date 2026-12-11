@@ -1,0 +1,101 @@
+/* Curved glass, a stationary raster and a moving phosphor band.
+   Never filter the window itself: the text, controls and art stay sharp. */
+.babel-terminal .bt-sweep {
+  display:none;
+  position:absolute;
+  inset:0 0 auto;
+  height:14%;
+  z-index:3;
+  pointer-events:none;
+  background:linear-gradient(transparent,#87ff9920 82%,#baffbf32 96%,transparent);
+  opacity:.28;
+}
+.babel-terminal.fx {
+  --bt-ink:#b6f7ba;
+  --bt-muted:#8bbe95;
+  --bt-line:#31593b;
+  --bt-glow:0 0 3px #76ff8054,0 0 10px #42ff7326;
+  --bt-hot:0 0 4px color-mix(in srgb,currentColor 42%,transparent),0 0 13px color-mix(in srgb,currentColor 20%,transparent);
+  color:var(--bt-ink);
+  background:#061308;
+  border:1px solid #3f6043;
+  border-radius:17px / 14px;
+  box-shadow:0 0 0 1px #4c5648,inset 0 0 0 1px #020804;
+}
+.babel-terminal.fx::before,.babel-terminal.fx::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:14px / 11px;
+  pointer-events:none;
+  z-index:5;
+}
+.babel-terminal.fx::before {
+  background:
+    radial-gradient(ellipse 72% 60% at 28% -24%,#d8ffd718,transparent 90%),
+    radial-gradient(ellipse farthest-corner at 50% 45%,transparent 52%,#000b032e 93%,#0006 100%);
+  box-shadow:inset 0 0 0 1px #90dd9760,inset 0 2px 5px #030b04,inset 0 0 18px #000b0466;
+}
+.babel-terminal.fx::after {
+  background:repeating-linear-gradient(180deg,transparent 0 2px,#000c02 2px 3px);
+  opacity:.13;
+}
+.babel-terminal.fx :is(.bt-top,.bt-bottom,.bt-sidebar) {
+  background:linear-gradient(95deg,#132e19,#0a2010);
+  border-color:var(--bt-line);
+}
+.babel-terminal.fx .bt-content {
+  background:radial-gradient(ellipse 87% 88% at 45% 46%,#113820 0%,#0a2311 53%,#031006 100%);
+  scrollbar-color:#466e48 #071b0c;
+}
+.babel-terminal.fx :is(.bt-top>b,.bt-switch button,.bt-status,.bt-shell-welcome,.bt-console-line,.bt-file>pre,.bt-command label,.bt-command input,.bt-output h2,.bt-output h3,.bt-output code,.bt-label,.bt-shell-welcome pre,.bt-console-entry pre) {
+  text-shadow:var(--bt-glow);
+}
+.babel-terminal.fx :is(.bt-top>b,.bt-command label,.bt-console-line>span,.bt-shell-welcome code,.bt-shell-welcome pre,.bt-shell-welcome strong,.bt-output>h2) {
+  text-shadow:var(--bt-hot);
+}
+.babel-terminal.fx :is(.bt-top em,.bt-top>b span,.bt-status,.bt-bottom,.bt-version,.bt-shell-welcome small,.bt-shell-welcome,.bt-console-entry pre,.bt-output.bt-directory .bt-label) {
+  color:#aae2ac;
+}
+.babel-terminal.fx .bt-switch button[aria-pressed=true] {
+  text-shadow:none;
+  box-shadow:0 0 12px color-mix(in srgb,var(--accent) 24%,transparent);
+}
+.babel-terminal.fx .bt-switch button[aria-pressed=false] {background:#071b0b;color:var(--bt-ink)}
+.babel-terminal.fx .bt-shell-welcome strong,.babel-terminal.fx .bt-console-line,
+.babel-terminal.fx .bt-command input,.babel-terminal.fx .bt-output.bt-directory .bt-file pre {
+  color:#bdffb9;
+}
+.babel-terminal.fx.cli .bt-shell-welcome {border-color:#59985e}
+.babel-terminal.fx.cli .bt-console-entry {border-color:#345e38}
+.babel-terminal.fx.cli .bt-content>.bt-command {
+  background:linear-gradient(90deg,#1a4220,#10331a66);
+  border-color:#497c4c;
+  box-shadow:inset 3px 0 var(--accent),inset 0 0 15px #52eb5a0d;
+}
+.babel-terminal.fx.cli .bt-content>.bt-command:focus-within {border-color:#77ae70}
+.babel-terminal.fx.panel .bt-output>h2 {color:#c2ffbd}
+.babel-terminal.fx.panel .bt-sidebar>button:not([aria-current=page]),
+.babel-terminal.fx.panel .bt-output .bt-file>button[data-cmd] {color:var(--bt-ink);text-shadow:var(--bt-glow)}
+.babel-terminal.fx.panel .bt-sidebar>button[aria-current=page] {text-shadow:var(--bt-hot)}
+.babel-terminal.fx.panel .bt-output .bt-file>button[data-cmd]:hover {color:var(--accent)}
+.babel-terminal.fx .bt-output :is([data-page-body] p,.bt-letter-body) {
+  color:#c7ecc2;
+  text-shadow:0 0 4px #74ff7e26;
+}
+.babel-terminal.fx ::selection {color:#03160b;background:#b1fc9f;text-shadow:none}
+@keyframes bt-phosphor-pass {
+  from {transform:translateY(-105%)}
+  to {transform:translateY(720%)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .babel-terminal.fx:not(.bt-game-active):not(:has(.bt-attachment-frame)) .bt-sweep {
+    display:block;
+    animation:bt-phosphor-pass 10s linear infinite;
+  }
+}
+.babel-terminal.fx:is(.bt-game-active,:has(.bt-attachment-frame))::after {opacity:.045}
+.babel-terminal.fx:is(.bt-game-active,:has(.bt-attachment-frame)) .bt-static {display:none}
+@media (forced-colors:active) {
+  .babel-terminal.fx::before,.babel-terminal.fx::after,.babel-terminal.fx .bt-sweep,.babel-terminal.static .bt-static {display:none!important}
+}

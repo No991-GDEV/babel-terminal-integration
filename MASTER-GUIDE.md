@@ -1,4 +1,4 @@
-# Babel — Terminal Integration · 0.8.0
+# Babel — Terminal Integration · 0.8.1
 
 ## Instalação pelo GitHub
 
@@ -10,7 +10,7 @@ Ele permanece igual nas próximas versões. O manifesto aponta para o ZIP espec�
 
 Quem já usa o ZIP manual deve fazer backup e instalar a versão do manifesto mantendo o mesmo identificador `babel-terminal-integration`. Não execute `maintenance` nem remova Journals para atualizar. Reinicie o Foundry e recarregue os clientes. Credenciais, permissões e correspondências continuam no mundo. Atualizações da lore passam separadamente pelo importador e não substituem silenciosamente edições locais.
 
-## Atualizar para 0.8.0
+## Atualizar para 0.8.x
 
 1. Faça backup completo do mundo no host. Atualize o módulo com o mundo fechado, reabra como mestre e peça a todos que recarreguem o Foundry.
 2. Digite `mail sync` ou abra **Correio → Sincronizar correio**. A transferência também começa automaticamente quando o mestre entra. Zero mensagens transferidas pode significar que ela já terminou.
@@ -29,6 +29,8 @@ Quem já usa o ZIP manual deve fazer backup e instalar a versão do manifesto ma
 ### Console e painel
 
 Só há **Console** e **Painel**. Novas preferências, e preferências antigas do modo Misto, usam Console. Para trocar: `mode panel` ou `mode cli`. No Console, `help` lista comandos; no Painel, Ajustar terminal mostra as duas opções.
+
+O efeito de tela CRT usa letras verdes com brilho de fósforo, vidro sombreado e uma faixa de varredura lenta. Em **Preferências → Som e tela**, desmarque **Tela CRT** ou use `settings effects off` para voltar ao visual sem brilho. Para reativar, use `settings effects on`. O feixe para durante a decifração e ao ver imagens.
 
 A estática leve pode ser desligada com `settings static off`, ou ligada com `settings static on`. Ela não captura cliques e é desativada pela redução de movimento. `settings sound on` habilita os sons de interface e o sinal curto ao carregar imagens; volume zero ou redução de movimento silenciam esse sinal.
 
