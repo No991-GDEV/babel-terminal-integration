@@ -4,7 +4,7 @@ export function hideInternalJournals(root){
  if(!root?.querySelectorAll)return;
  for(const row of root.querySelectorAll('.directory-item[data-entry-id]')){
   const journal=globalThis.game?.journal?.get(row.dataset.entryId);
-  const internal=!!journal&&(['cipher','privateConfig','contact'].some(key=>journal.getFlag(ID,key))||journal.getFlag(ID,'document')?.trashed||(!globalThis.game?.user?.isGM&&journal.getFlag(ID,'document')));
+  const internal=!!journal&&(['cipher','privateConfig','contact','mailRecord'].some(key=>journal.getFlag(ID,key))||journal.getFlag(ID,'document')?.trashed||(!globalThis.game?.user?.isGM&&journal.getFlag(ID,'document')));
   row.classList.toggle('babel-internal-journal',internal);
  }
  for(const row of root.querySelectorAll('.directory-item.folder[data-folder-id]')){

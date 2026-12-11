@@ -9,7 +9,7 @@ export function parse(input) {
   const [first = "", ...args] = words.map(s => s.replace(/^(["'])(.*)\1$/, "$2"));
   const cmd = first.toLowerCase();
   const normalized=Object.hasOwn(aliases,cmd)?aliases[cmd]:cmd;
-  const subcommands=normalized==='correio'?{inbox:'entrada',sent:'enviados',archived:'arquivados',draft:'rascunho',compose:'escrever',write:'escrever',read:'ler',reply:'responder',forward:'encaminhar',archive:'arquivar',restore:'restaurar'}:normalized==='preferencias'?{sound:'som',effects:'efeitos',motion:'movimento',speed:'velocidade',font:'fonte'}:{};
+  const subcommands=normalized==='correio'?{trash:'lixeira',delete:'excluir',inbox:'entrada',sent:'enviados',archived:'arquivados',draft:'rascunho',compose:'escrever',write:'escrever',read:'ler',reply:'responder',forward:'encaminhar',archive:'arquivar',restore:'restaurar'}:normalized==='preferencias'?{sound:'som',effects:'efeitos',motion:'movimento',speed:'velocidade',font:'fonte'}:{};
   if(Object.hasOwn(subcommands,args[0]))args[0]=subcommands[args[0]];
   return {cmd: normalized, args};
 }

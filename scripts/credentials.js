@@ -6,7 +6,12 @@ const serial=work=>{const result=queue.catch(()=>{}).then(work);queue=result;ret
 const generate=()=>`BBL-${randomUUID().replaceAll('-','').slice(0,16).toUpperCase()}`;
 async function vault(store){
  store.assertGM();if(store.demo)return {read:k=>structuredClone(store.state[k]||{}),write:async(k,v)=>{store.state[k]=v;store.save();}};
- const config=await store.privateConfig();return {read:k=>structuredClone(config.getFlag(ID,k)||{}),write:(k,v)=>config.setFlag(ID,k,v)};
+ const config=await store.privateConfig();return {read:k=>structuredClone(config.getFlag(ID,k)||{}),write:(k,v)=>{
+  // Foundry merges flag objects recursively. Retire moved keys explicitly.
+  const patch={...v};
+  for(const key of Object.keys(config.getFlag(ID,k)||{}))if(!Object.hasOwn(v,key))patch[key]=null;
+  return config.setFlag(ID,k,patch);
+ }};
 }
 export const credentialMethods={
  async configure(target,password,{exclusive=true}={}){
@@ -33,7 +38,7 @@ export const credentialMethods={
  },
  async planCredentialMove(from,to,{remove=false}={}){
   this.assertGM();const v=await vault(this),before={credentials:v.read('credentials'),credentialSecrets:v.read('credentialSecrets')},next=structuredClone(before);
-  for(const target of Object.keys(before.credentials).filter(k=>k==='folder:'+from||k.startsWith('folder:'+from+'/'))){
+  for(const target of Object.keys(before.credentials).filter(k=>before.credentials[k]&&(k==='folder:'+from||k.startsWith('folder:'+from+'/')))){
    const destination='folder:'+to+target.slice(('folder:'+from).length);
    if(!remove&&before.credentials[destination])throw new Error('O destino já possui uma credencial. Confira antes de mover a pasta.');
    if(!remove){next.credentials[destination]=next.credentials[target];if(next.credentialSecrets[target])next.credentialSecrets[destination]=next.credentialSecrets[target];}

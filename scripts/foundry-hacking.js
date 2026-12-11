@@ -1,3 +1,4 @@
+import {encodePacket,silent} from './mail-storage.js';
 import {ID,escapeHTML} from './core.js';
 import {randomUUID} from './crypto-runtime.js';
 import {HackingService} from './hacking-service.js';
@@ -88,7 +89,7 @@ export function installFoundryHacking(Store){
     if(typeof data.id!=='string'||data.id.length>80)return;
     const result={id:data.id};
     try{if(Date.now()-message.timestamp>60000)throw new Error('Solicitação expirada. Use status para recuperar a sessão.');result.value=await this.hackingService().act(message.author.id,data.operation,data.data);}catch(e){result.error=e.message;}
-    await ChatMessage.create({content:escapeHTML(JSON.stringify(result)),whisper:[message.author.id],flags:{[ID]:{kind:'hack-result'}}});
+    await ChatMessage.create({content:encodePacket(result),whisper:[message.author.id],flags:{[ID]:{kind:'hack-result'}}},{...silent});
     await message.delete();
    }finally{this.hackMessages.delete(message.id);}
   }

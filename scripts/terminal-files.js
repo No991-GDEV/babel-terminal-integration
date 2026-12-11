@@ -16,7 +16,7 @@ export function resolveFile(items, reference, extension='txt') {
   return items.find(item=>item.id===reference);
 }
 export const englishCommand={ajuda:'help',listar:'ls',navegar:'cd',ler:'cat',buscar:'search',acessar:'unlock',imagem:'image',correio:'mail',voltar:'back',limpar:'clear',modo:'mode',preferencias:'settings',mestre:'admin',cifras:'ciphers',cifrar:'encrypt',analisar:'analyze',john:'john',cancelar:'cancel'};
-export const englishMail={entrada:'inbox',enviados:'sent',arquivados:'archived',rascunho:'draft',escrever:'compose',ler:'read',responder:'reply',encaminhar:'forward',arquivar:'archive',restaurar:'restore',desarquivar:'restore'};
+export const englishMail={entrada:'inbox',lixeira:'trash',excluir:'delete',search:'search',purge:'purge',sync:'sync',enviados:'sent',arquivados:'archived',rascunho:'draft',escrever:'compose',ler:'read',responder:'reply',encaminhar:'forward',arquivar:'archive',restaurar:'restore',desarquivar:'restore'};
 export function displayCommand(text) {
   const {cmd,args}=parse(text),parts=[englishCommand[cmd]||cmd,...args];
   if(cmd==='correio'&&parts[1])parts[1]=englishMail[parts[1]]||parts[1];
@@ -41,10 +41,11 @@ export async function completionCandidates(value,store,current,commands,cwd=null
   else if(cmd==='passwd'&&store.user.isGM)names=['show','folder','group','group show','inherit','generate','group generate'];
   else if(cmd==='maintenance'&&store.user.isGM)names=['backup','restore'];
   else if(cmd==='correio'){
-    if(!/\s/.test(parameter))return Object.values(englishMail).filter((x,i,a)=>a.indexOf(x)===i&&x.startsWith(parameter)).map(x=>`mail ${x} `);
+    if(!/\s/.test(parameter))return Object.values(englishMail).filter((x,i,a)=>a.indexOf(x)===i&&x.startsWith(parameter)&&(!['purge','sync'].includes(x)||store.user?.isGM)).map(x=>`mail ${x} `);
     const action=args[0],head=`mail ${englishMail[action]||action} `;
     const part=parameter.slice(parameter.search(/\s/)).trim().replace(/^["']|["']$/g,'');
-    if(['ler','responder','encaminhar','arquivar','restaurar','desarquivar'].includes(action))return [...new Set((await store.mails()).map(m=>filename(m,'eml')))].filter(n=>fold(n).startsWith(fold(part))).sort().map(n=>head+n);
+    if(action==='escrever')return (await store.contacts()).filter(c=>fold(c.name).startsWith(fold(part))).map(c=>head+c.name);
+    if(['excluir','purge','ler','responder','encaminhar','arquivar','restaurar','desarquivar'].includes(action))return [...new Set((await store.mails()).map(m=>filename(m,'eml')))].filter(n=>fold(n).startsWith(fold(part))).sort().map(n=>head+n);
     return [];
   }
   if(cwd!==null&&['edit','trash','ler','navegar','listar'].includes(cmd)){
@@ -56,5 +57,9 @@ export async function completionCandidates(value,store,current,commands,cwd=null
     }else if(parameter.startsWith('./'))names=names.filter(n=>n.startsWith(base)).map(n=>'./'+n.slice(base.length));
     else names=names.filter(n=>n==='..'||n==='/'||n.startsWith(base)).map(n=>n==='..'||n==='/'?n:n.slice(base.length));
   }
-  return [...new Set(names)].filter(n=>fold(n).startsWith(fold(parameter))).sort().map(n=>`${prefix} ${n}`);
+  const candidates=[...new Set(names)],start=fold(parameter);
+  let matches=candidates.filter(n=>fold(n).startsWith(start));
+  if(!matches.length&&!start.includes('/')&&['ler','analisar','edit','john'].includes(cmd))
+    matches=candidates.filter(n=>fold(n.split('/').at(-1)).startsWith(start));
+  return matches.sort().map(n=>`${prefix} ${n}`);
 }

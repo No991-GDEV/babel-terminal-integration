@@ -2,7 +2,7 @@ import {escapeHTML as h} from './core.js';
 import {localFile} from './virtual-paths.js';
 import {filename,resolveFile} from './terminal-files.js';
 
-export function confirmOperation(view,title,description,action,after=()=>view.admin()){
+export function confirmOperation(view,title,description,action,after=()=>view.admin(),cancel="admin"){
  view.store.assertGM();
  view.ask(`${title}\n\n${description}\n\nDigite confirm para confirmar ou cancel para sair.`,async answer=>{
   if(answer.trim().toLowerCase()!=='confirm')throw new Error('Operação cancelada.');
@@ -10,7 +10,7 @@ export function confirmOperation(view,title,description,action,after=()=>view.ad
  });
  if(view.pref.mode!=='cli'){
   view.output.querySelector('.bt-panel-prompt')?.remove();
-  view.output.insertAdjacentHTML('beforeend','<div class="bt-toolbar"><button type="button" data-confirm-operation>CONFIRMAR</button><button data-cmd="admin">CANCELAR</button></div>');
+  view.output.insertAdjacentHTML('beforeend','<div class="bt-toolbar"><button type="button" data-confirm-operation>CONFIRMAR</button><button data-cmd="'+h(cancel)+'">CANCELAR</button></div>');
   view.output.querySelector('[data-confirm-operation]').onclick=()=>view.run('confirm');
  }
 }

@@ -1,4 +1,4 @@
-# Babel — Terminal Integration · 0.7.1
+# Babel — Terminal Integration · 0.8.0
 
 ## Instalação pelo GitHub
 
@@ -10,9 +10,23 @@ Ele permanece igual nas próximas versões. O manifesto aponta para o ZIP espec�
 
 Quem já usa o ZIP manual deve fazer backup e instalar a versão do manifesto mantendo o mesmo identificador `babel-terminal-integration`. Não execute `maintenance` nem remova Journals para atualizar. Reinicie o Foundry e recarregue os clientes. Credenciais, permissões e correspondências continuam no mundo. Atualizações da lore passam separadamente pelo importador e não substituem silenciosamente edições locais.
 
-O responsável pelo projeto confirmou testes de uso local, importação no Sqyre e conta de jogador antes desta publicação. A configuração do manifesto remoto não altera as regras nem o funcionamento desses recursos; teste cada atualização numa cópia antes de aplicá-la à mesa principal.
+## Atualizar para 0.8.0
 
-## Novidades desta versão
+1. Faça backup completo do mundo no host. Atualize o módulo com o mundo fechado, reabra como mestre e peça a todos que recarreguem o Foundry.
+2. Digite `mail sync` ou abra **Correio → Sincronizar correio**. A transferência também começa automaticamente quando o mestre entra. Zero mensagens transferidas pode significar que ela já terminou.
+3. Confira **Entrada**, **Enviados** e **Arquivados**. Se houver pendências, mantenha o chat intacto, deixe o mestre conectado e repita `mail sync`. O original só sai do chat depois que o Babel confere o conteúdo e as permissões do registro no mundo. Em caso de falha persistente, conserve o backup e investigue em uma cópia.
+4. Teste um envio para um jogador e a resposta dele. Não é necessário importar o acervo novamente.
+
+### Correio
+
+- Digite `mail` para listar mensagens e `mail read 1` para abrir a primeira. `mail search termo` pesquisa na caixa atual. `mail sent` e `mail archived` mudam de caixa.
+- Abra uma mensagem e use `mail delete` para movê-la à sua lixeira. Abra `mail trash` e use `mail restore 1` para recuperar a primeira. Essa ação só afeta sua caixa.
+- Só o mestre pode excluir para todos. Abra a mensagem na própria lixeira, escolha **Excluir para todos** ou use `mail purge` e confirme com `confirm`. Essa operação é definitiva. Os documentos anexados e as permissões já concedidas permanecem.
+- Use `mail compose`, escolha o destinatário e escreva o assunto. Termine o corpo com um ponto isolado em uma linha. Confira os dados antes de usar `send`. Salve com `draft` e retome com `mail draft`.
+- O mestre tem acesso administrativo à correspondência. Os envios do mestre vão diretamente para Journals internos. Envios de jogadores passam por um sussurro temporário oculto, inclusive na ausência do mestre. O mestre ativo transfere as mensagens para o correio em segundo plano. O transporte não é criptografado pelo Babel. Evite senhas reais e informações pessoais.
+- O backup completo do mundo inclui o correio. A exportação de manutenção dos Journals exclui os registros de correio. Evite limpar o chat enquanto houver envios pendentes.
+
+### Console e painel
 
 Só há **Console** e **Painel**. Novas preferências, e preferências antigas do modo Misto, usam Console. Para trocar: `mode panel` ou `mode cli`. No Console, `help` lista comandos; no Painel, Ajustar terminal mostra as duas opções.
 
@@ -22,7 +36,7 @@ A estática leve pode ser desligada com `settings static off`, ou ligada com `se
 
 Ao abrir o mundo como mestre, os Journals gerenciados são organizados sob **Babel** na aba Journals. Importações e alterações seguintes acompanham suas pastas. Texto, imagens, IDs e permissões não são reescritos por essa organização. Journals registrados diretamente que já estejam em pastas autorais externas mantêm essa localização. Se um caminho ultrapassar quatro níveis nativos, a parte final é reunida no nome da última pasta; o caminho virtual não muda.
 
-Configuração privada, contatos, cifras e lixeira ficam em pastas de sistema ocultas na lista. A organização não concede acesso. Jogadores continuam usando somente o terminal para navegar.
+Configuração privada, contatos, correio, cifras e lixeira ficam em pastas de sistema ocultas na lista. A organização não concede acesso. Jogadores continuam usando somente o terminal para navegar.
 
 No arquivo aberto, **Acesso e credencial** mostra quem tem acesso e quantas páginas consegue ler. Pelo Console: `access`, `grant "Jogador"` e `revoke "Jogador"`.
 
@@ -37,11 +51,11 @@ Senhas anteriores salvas somente como hash continuam válidas, mas não podem se
 A reinstalação limpa dos **arquivos do módulo** é independente da limpeza dos **Journals do mundo**. Não apague bancos de dados manualmente.
 
 1. Faça um backup completo do mundo. Abra **Painel do mestre → Backup / instalação limpa**, ou `maintenance`.
-2. Clique **Exportar backup e conferir limpeza**, ou digite `maintenance backup`. Confira o JSON salvo em Downloads; ele inclui TODOS os Journals, pastas, permissões e dados privados. Não publique esse arquivo.
-3. Só depois confirme digitando `LIMPAR identificador-do-mundo`, exatamente como exibido. Isso retira TODOS os Journals daquele mundo, inclusive os de outros módulos; não remove cenas, fichas ou correspondências. Se qualquer Journal tiver mudado depois do backup, a operação é cancelada.
+2. Clique **Exportar backup e conferir limpeza**, ou digite `maintenance backup`. Confira o JSON salvo em Downloads; ele inclui os Journals fora do correio, pastas, permissões e dados privados. Não publique esse arquivo.
+3. Só depois confirme digitando `LIMPAR identificador-do-mundo`, exatamente como exibido. Isso retira os Journals fora do correio daquele mundo, inclusive os de outros módulos; não remove cenas, fichas ou correspondências. Se qualquer Journal tiver mudado depois do backup, a operação é cancelada.
 4. Use `import install` e confirme para instalar os 103 documentos atuais, com 80 imagens. O importador é opcional e não aprova ou libera os arquivos. Não reinstala os exemplos antigos.
 
-Para recuperar, use **Restaurar backup de Journals** ou `maintenance restore`, selecione o JSON e confirme. A restauração exige Journals vazios, conserva IDs e rejeita conflitos de pastas; se já importou o novo acervo, faça outro backup antes de limpá-lo. O backup de Journals não copia imagens autorais externas nem substitui um backup completo do mundo.
+Para recuperar, use **Restaurar backup de Journals** ou `maintenance restore`, selecione o JSON e confirme. A restauração exige a aba Journals vazia, exceto pelo correio, conserva IDs e rejeita conflitos de pastas; se já importou o novo acervo, faça outro backup antes de limpá-lo. O backup de Journals não copia imagens autorais externas nem substitui um backup completo do mundo.
 
 O módulo funciona sem importar a lore de Babel. Ativá-lo não cria o acervo nem libera arquivos aos jogadores. Terminal e Obsidian Bridge não são dependências.
 

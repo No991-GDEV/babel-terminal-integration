@@ -1,3 +1,4 @@
+import {encodePacket,decodePacket,silent} from './mail-storage.js';
 import {journalData,journalSourceMethods} from './journal-source.js';
 import {nativeFolders} from './native-folders.js';
 import {credentialMethods} from './credentials.js';
@@ -22,9 +23,11 @@ export class FoundryStore {
   get electedGM(){return game.users.filter(u=>u.isGM&&u.active).sort((a,b)=>a.id.localeCompare(b.id))[0];}
   journals(){return game.journal.filter(j=>j.getFlag(ID,'document'));}
   toDocument(j){const d=j.getFlag(ID,'document');return {...d,sourceHash:j.getFlag(ID,'sourceHash'),...journalData(j,this.user,d)};}
-  async list(){return this.journals().filter(j=>!j.getFlag(ID,'document').trashed&&(this.user.isGM||(j.getFlag(ID,'document').approved&&j.testUserPermission(this.user,'OBSERVER')))).map(j=>this.toDocument(j));}
+  visibleJournals(){return this.journals().filter(j=>!j.getFlag(ID,'document').trashed&&(this.user.isGM||(j.getFlag(ID,'document').approved&&j.testUserPermission(this.user,'OBSERVER'))));}
+  async list(){return this.visibleJournals().map(j=>this.toDocument(j));}
+  visibleIds(){return this.visibleJournals().map(j=>j.getFlag(ID,'document').id);}
   async all(){this.assertGM();return this.journals().filter(j=>!j.getFlag(ID,'document').trashed).map(j=>this.toDocument(j));}
-  async get(id){return (await this.list()).find(d=>d.id===id);}
+  async get(id){const j=this.visibleJournals().find(j=>j.getFlag(ID,'document').id===id);return j?this.toDocument(j):undefined;}
   journal(id){return this.journals().find(j=>j.getFlag(ID,'document').id===id);}
   assertGM(){if(!game.user.isGM)throw new Error('Apenas o mestre pode alterar permissões.');}
   async privateConfig(){
@@ -32,12 +35,6 @@ export class FoundryStore {
     if(!journal){configCreation??=this.nativeFolder('Administração',{system:true}).then(folder=>JournalEntry.create({name:'Babel — Administração privada',folder,ownership:{default:0},flags:{[ID]:{privateConfig:true,credentials:{}}}}));try{journal=await configCreation;}finally{configCreation=null;}}
     if(journal.ownership.default!==0||Object.entries(journal.ownership).some(([id,level])=>id!=='default'&&level>0&&!game.users.get(id)?.isGM))throw new Error('A configuração privada possui permissões indevidas. Corrija antes de continuar.');
     return journal;
-  }
-  async configure(target,password){
-    this.assertGM();if(!target.startsWith('doc:')&&!target.startsWith('group:'))throw new Error('Destino de credencial inválido.');
-    const config=await this.privateConfig();const credentials=structuredClone(config.getFlag(ID,'credentials')||{});credentials[target]=await passwordRecord(password);
-    await config.setFlag(ID,'credentials',credentials);
-    if(target.startsWith('doc:')){const j=this.journal(target.slice(4));if(!j||j.getFlag(ID,'document').trashed)throw new Error('Documento ausente.');await j.setFlag(ID,'document',{...j.getFlag(ID,'document'),hasOwnPassword:true});}
   }
   async approve(id){this.assertGM();const j=this.journal(id);if(!j||j.getFlag(ID,'document').trashed)throw new Error('Documento ausente.');await j.setFlag(ID,'document',{...j.getFlag(ID,'document'),approved:true});}
   async access(id,userId,grant){this.assertGM();const j=this.journal(id);if(!j||j.getFlag(ID,'document').trashed||!game.users.get(userId))throw new Error('Documento ou jogador inválido.');if(grant&&!j.getFlag(ID,'document').approved)throw new Error('Aprove o documento antes de conceder acesso.');await j.update({[`ownership.${userId}`]:grant?2:0});}
@@ -52,7 +49,7 @@ export class FoundryStore {
     // The payload is whispered in the native content field, not broadcast in flags or a socket.
     // In-world passphrases are not account credentials. The request is deleted after handling.
     const result=new Promise((resolve,reject)=>{const timer=setTimeout(()=>{this.pending.delete(id);reject(new Error('Sem confirmação do mestre. Consulte seu acervo antes de repetir. Uma tentativa já processada pode ser recuperada.'));},45000);this.pending.set(id,{resolve,reject,timer});});
-    try{await ChatMessage.create({content:escapeHTML(JSON.stringify({id,...payload})),whisper:game.users.filter(u=>u.isGM).map(u=>u.id),flags:{[ID]:{kind}}});}catch(error){const p=this.pending.get(id);clearTimeout(p?.timer);this.pending.delete(id);throw error;}
+    try{await ChatMessage.create({content:encodePacket({id,...payload}),whisper:game.users.filter(u=>u.isGM).map(u=>u.id),flags:{[ID]:{kind}}},{...silent});}catch(error){const p=this.pending.get(id);clearTimeout(p?.timer);this.pending.delete(id);throw error;}
     return result;
   }
   async verifyCredential(userId,password){
@@ -67,7 +64,7 @@ export class FoundryStore {
     if(matched)return unlocked.size;
     throw new Error('Credencial não reconhecida.');
   }
-  decode(message){const el=document.createElement('div');el.innerHTML=message.content;return JSON.parse(el.textContent);}
+  decode(message){return decodePacket(message);}
   async receive(message){
     const kind=message.getFlag(ID,'kind');
     if(['access-result','cipher-result'].includes(kind)&&message.author?.isGM&&message.whisper.includes(this.user.id)){
@@ -80,23 +77,24 @@ export class FoundryStore {
       if(!message.author||typeof data.id!=='string'||data.id.length>80||!message.whisper.includes(this.user.id))return;
       const result={id:data.id};
       try{if(Date.now()-message.timestamp>60000)throw new Error('Solicitação expirada; envie novamente.');if(kind==='cipher-request')result.value=await this.resolveCipher(message.author.id,data.cipherId);else result.count=await this.verifyCredential(message.author.id,data.password);}catch(error){result.error=error.message;}
-      await ChatMessage.create({content:escapeHTML(JSON.stringify(result)),whisper:[message.author.id],flags:{[ID]:{kind:kind==='cipher-request'?'cipher-result':'access-result'}}});
+      await ChatMessage.create({content:encodePacket(result),whisper:[message.author.id],flags:{[ID]:{kind:kind==='cipher-request'?'cipher-result':'access-result'}}},{...silent});
       await message.delete();
     });
   }
-  async contacts(){return game.users.filter(u=>u.id!==this.user.id).map(u=>({id:u.id,name:u.isGM?`${u.name} / contatos de cena`:u.name}));}
-  async mails(){return game.messages.filter(m=>m.getFlag(ID,'kind')==='mail'&&m.isContentVisible&&(this.user.isGM||m.author?.id===this.user.id||m.whisper.includes(this.user.id))).map(m=>{const data=this.decode(m);return {...data,id:m.id,author:m.author.id,time:m.timestamp,sender:m.author.isGM?(data.sender||m.author.name):m.author.name,to:m.whisper.filter(id=>!game.users.get(id)?.isGM||data.to.includes(id))};});}
-  async send(data){
-    if(!data.to?.length||data.to.some(id=>!game.users.get(id))||!data.subject?.trim()||!data.body?.trim())throw new Error('Informe destinatário, assunto e mensagem.');
-    if(data.body.length>30000||data.subject.length>160)throw new Error('Mensagem muito longa. Limite: 30 mil caracteres; assunto: 160.');
-    const attachments=[];
-    for(const a of data.attachments||[]){const doc=await this.get(a.id);if(!doc)throw new Error('Anexo indisponível.');if(a.grant&&this.user.isGM&&!doc.approved)throw new Error('Aprove o documento antes de anexá-lo com liberação.');attachments.push({id:a.id,grant:!!a.grant&&this.user.isGM});}
-    const body={to:data.to,subject:data.subject,body:data.body,sender:this.user.isGM?data.sender:this.user.name,attachments,replyTo:data.replyTo};
-    const message=await ChatMessage.create({content:escapeHTML(JSON.stringify(body)),whisper:[...new Set([...data.to,...game.users.filter(u=>u.isGM).map(u=>u.id)])],flags:{[ID]:{kind:'mail'}}});
-    try{for(const a of attachments)if(a.grant)for(const id of data.to)await this.access(a.id,id,true);}catch{throw new Error('Mensagem enviada, mas a liberação do anexo falhou. Confira as permissões pelo painel do mestre.');}
-    return message;
-  }
-  async personal(key,value){if(value!==undefined)await game.user.setFlag(ID,key,value);return game.user.getFlag(ID,key);}
+  async personal(key,value){
+    if(key==='draft'&&game.settings){
+      if(value!==undefined){
+        await game.settings.set(ID,'mailDraft',JSON.stringify(value));
+        if(game.user.getFlag(ID,'draft'))await game.user.unsetFlag(ID,'draft');
+        return value;
+      }
+      const saved=game.settings.get(ID,'mailDraft');
+      if(saved)return JSON.parse(saved);
+      const legacy=game.user.getFlag(ID,'draft');
+      if(legacy)await this.personal('draft',legacy);
+      return legacy;
+    }
+    if(value!==undefined)await game.user.setFlag(ID,key,value);return game.user.getFlag(ID,key);}
   cipherJournals(){return game.journal.filter(j=>j.getFlag(ID,'cipher'));}
   async ciphers(){return this.cipherJournals().filter(j=>this.user.isGM||j.testUserPermission(this.user,'OBSERVER')).map(j=>publicCipher(j.getFlag(ID,'cipher')));}
   async createCipher(data){

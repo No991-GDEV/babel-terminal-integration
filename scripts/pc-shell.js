@@ -22,9 +22,13 @@ export function installPCShell(View){
    this.consoleLog=document.createElement('div');this.consoleLog.className='bt-scrollback';this.consoleLog.setAttribute('aria-label','Saída anterior da sessão');
    this.consoleLine=document.createElement('div');this.consoleLine.className='bt-console-line';
    this.output.before(this.consoleLog,this.consoleLine);
-   this.consoleWelcome=document.createElement('pre');this.consoleWelcome.className='bt-shell-welcome';
-   this.consoleWelcome.textContent='BABEL OS / LOCAL SHELL\nEstação pronta. Digite help para consultar os comandos.';
+   this.consoleWelcome=document.createElement('section');this.consoleWelcome.className='bt-shell-welcome';
+   this.consoleWelcome.innerHTML='<pre aria-hidden="true">  ║╬║  \n ║╬╬║  \n╔═════╗\n╚═════╝</pre><div><strong>BABEL OS</strong><small>ESTAÇÃO PESSOAL</small></div><div><code>help</code> manual &nbsp; <code>mail</code> correio<br><code>unlock</code> credencial &nbsp; <code>mode panel</code> painel</div>';
    this.consoleLog.before(this.consoleWelcome);
+   this.root.querySelector('.bt-content').addEventListener('click',event=>{
+    if(this.pref.mode!=='cli'||event.target.closest('input,select,textarea,button,summary,a,form,label')||document.getSelection?.()?.toString())return;
+    this.input.focus({preventScroll:true});
+   },{signal:this.abort.signal});
    this.refreshShell();
    this.input.placeholder=this.pref.mode==='cli'?'':'Digite help ou use a navegação';
   },
@@ -42,24 +46,25 @@ export function installPCShell(View){
    if(focused&&this.pref.mode!=='panel')this.input.focus({preventScroll:true});
    if(!this.pending)this.input.placeholder=cli?'':'Digite help ou use a navegação';
    const prompt=form.querySelector('label');prompt.textContent=cli?this.shellPrompt():`babel:/${this.folder||''} $`;prompt.title='/'+(this.folder||'');
-   this.root.querySelector('.bt-top>b').textContent=cli?'BABEL / LOCAL SHELL':'▣ BABEL / TERMINAL';
+   this.root.querySelector('.bt-top em').textContent=cli?'SHELL':'TERMINAL';
    this.root.querySelector('.bt-bottom>span:last-child').textContent=cli?'Tab completar · ↑↓ histórico · Ctrl+L limpar · Ctrl+C cancelar':'TAB completar · ↑ histórico · ESC cancelar / pular';
   },
-  updatePreferences(){const previous=this.shell?.classList.contains('cli');update.call(this);this.refreshShell();if(previous&&this.pref.mode!=='cli'){this.consoleEntries=[];this.consoleLog?.replaceChildren();this.consoleLine?.replaceChildren();this.consoleCommand=null;}},
+  updatePreferences(){const previous=this.shell?.classList.contains('cli');update.call(this);this.refreshShell();if(!previous&&this.pref.mode==='cli')this.consoleWelcome?.removeAttribute('hidden');if(previous&&this.pref.mode!=='cli'){this.consoleEntries=[];this.consoleLog?.replaceChildren();this.consoleLine?.replaceChildren();this.consoleCommand=null;}},
   async rememberConsole(){
    if(!this.consoleLog)return;
    if(this.consoleOwner!==this.store.user.id){this.consoleEntries=[];this.consoleOwner=this.store.user.id;}
    const previous=this.consoleCommand;
-   if(previous?.remember&&!this.output.querySelector('form,.bt-recovered,.bt-private-output,.bt-game,.bt-hacking')){
+   if(previous?.remember&&!this.output.querySelector('form,[data-letter],[data-mail-list],.bt-recovered,.bt-private-output,.bt-game,.bt-hacking')){
     const text=outputText(this.output);
     this.consoleEntries.push({...previous,text:text.slice(0,16000)+(text.length>16000?'\n[… saída anterior abreviada]':'')});
    }
-   const allowed=new Set((await this.store.list()).map(d=>d.id));
+   const allowed=new Set(this.consoleEntries.some(e=>e.document)?(this.store.visibleIds?.()??(await this.store.list()).map(d=>d.id)):[]);
    this.consoleEntries=(this.consoleEntries||[]).filter(entry=>!entry.document||allowed.has(entry.document)).slice(-24);
    while(this.consoleEntries.reduce((sum,e)=>sum+e.text.length,0)>60000)this.consoleEntries.shift();
    this.consoleLog.innerHTML=this.consoleEntries.map(e=>`<section class="bt-console-entry"><div class="bt-console-line"><span>${h(e.prompt)}</span> ${h(e.command)}</div><pre>${h(e.text)}</pre></section>`).join('');
   },
   async run(text){
+   if(!this.pending&&!text.trim())return;
    const pending=!!this.pending,cli=this.pref.mode==='cli',{cmd}=pending?{cmd:''}:parse(text);
    if(!pending&&cmd)this.historyDraft='';
    if(cli&&!pending&&cmd){
@@ -76,7 +81,10 @@ export function installPCShell(View){
    this.refreshShell();
    if(this.pref.mode==='cli'){
     if(cmd==='limpar'){this.skip();this.output.replaceChildren();this.consoleLine?.replaceChildren();this.consoleCommand=null;this.consoleWelcome?.setAttribute('hidden','');}
-    if(!this.output.querySelector('.bt-game,.bt-game-boot'))this.root.querySelector('.bt-content').scrollTop=this.root.querySelector('.bt-content').scrollHeight;
+    if(!this.output.querySelector('.bt-game,.bt-game-boot')){
+     const area=this.root.querySelector(this.shell.classList.contains('bt-game-active')?'.bt-content':'.bt-screen');
+     area.scrollTop=Math.max(0,Math.min(area.scrollHeight-area.clientHeight,this.consoleLine.getBoundingClientRect().top-area.getBoundingClientRect().top+area.scrollTop-12));
+    }
    }
   },
   draw(...args){
@@ -90,10 +98,13 @@ export function installPCShell(View){
   },
   async cd(...args){const result=await cd.apply(this,args);if(this.pref.mode==='cli'){this.skip();this.output.replaceChildren();this.output.classList.remove('bt-directory');}return result;},
   async key(event){
+   if(this.pref.mode==='cli'&&['PageUp','PageDown'].includes(event.key)){
+    event.preventDefault();const area=this.root.querySelector(this.shell.classList.contains('bt-game-active')?'.bt-content':'.bt-screen');area.scrollTop+=(event.key==='PageUp'?-1:1)*area.clientHeight*.85;return;
+   }
    if(this.pref.mode==='cli'&&event.ctrlKey&&!event.altKey&&!event.metaKey){
     const letter=event.key.toLowerCase();
     if(['l','c','u'].includes(letter)){
-     if(letter==='c'&&this.input.selectionStart!==this.input.selectionEnd)return; // Preserve normal copy of a selection.
+     if(letter==='c'&&(this.input.selectionStart!==this.input.selectionEnd||document.getSelection?.()?.toString()))return; // Preserve normal copy of a selection.
      event.preventDefault();
      event.stopPropagation?.();
      if(letter==='u'){this.input.value='';this.completion=null;this.inputRevision=(this.inputRevision||0)+1;this.root.querySelector('.bt-completion').textContent='';return;}
@@ -106,6 +117,7 @@ export function installPCShell(View){
      await this.run('clear');return;
     }
    }
+   if(!event.ctrlKey&&!event.metaKey&&!event.altKey&&event.key.length===1)this.input.scrollIntoView?.({block:'nearest'});
    const historyEnd=this.historyIndex===this.history.length;
    if(!this.pending&&event.key==='ArrowUp'&&historyEnd)this.historyDraft=this.input.value;
    await key.call(this,event);

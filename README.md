@@ -14,7 +14,16 @@ Depois da instalação inicial por esse endereço, use a verificação de atuali
 
 Se você já instalou o ZIP manualmente, faça backup e instale a versão por esse manifesto, conservando o mesmo identificador `babel-terminal-integration`. Não apague o mundo nem execute a limpeza dos Journals para atualizar. Reinicie o Foundry e recarregue os clientes após a atualização.
 
-Compatibilidade declarada: Foundry **14.365 a 14.x**, verificado localmente em **14.367**. As rolagens nativas de hacking usam SF2e. O restante do terminal não exige instalar Terminal, Holosuite ou Obsidian Bridge. Nenhuma atualização do Foundry, do sistema ou de outros módulos é feita pelo Babel.
+Compatibilidade declarada: Foundry **14.365 a 14.x**, com prévia visual usando os estilos locais de **14.367**. As rolagens nativas de hacking usam SF2e. O restante do terminal não exige instalar Terminal, Holosuite ou Obsidian Bridge. Nenhuma atualização do Foundry, do sistema ou de outros módulos é feita pelo Babel.
+
+## 0.8.0 — 11 de dezembro de 2026
+
+- O correio passa a usar Journals internos. O mestre envia diretamente e os envios dos jogadores aguardam a sincronização em sussurros ocultos. O Babel verifica as cópias antes de retirar os registros antigos do chat.
+- O correio ganhou lixeira pessoal, restauração, exclusão definitiva com confirmação do mestre, pesquisa e leitura por número.
+- Console com rolagem própria, comandos recentes, navegação pelo teclado e manual pesquisável. O painel ganhou atalhos, caminho clicável e busca no acervo.
+- Ajustes nas credenciais ao mover pastas, na revogação de acesso, nos rascunhos e na alternância entre painel e console.
+
+Faça backup do mundo, atualize com o mundo fechado e recarregue os clientes. Entre como mestre e execute `mail sync`. Se houver pendências, preserve o chat. Não é preciso reinstalar a lore.
 
 ## Uso
 
